@@ -1,0 +1,904 @@
+/* style.css — ListEV (compact, Pinterest-like adjustments) 
+   Ajustes focados em tamanho/estilo dos cards e imagens apenas.
+*/
+
+/* ---------- Variáveis ---------- */
+:root{
+  --bg: #f3f4f6;
+  --card-bg: #ffffff;
+  --muted: #6b7280;
+  --line: #e6e9ee;
+  --shadow: 0 10px 30px rgba(16,24,40,0.07);
+  --card-radius: 10px;
+  --prio-width: 4px; /* fino, discreto */
+  --gap: 12px; /* reduzido para visual mais denso */
+  --max-page-width: 1100px;
+
+  /* cores de prioridade (padronizadas) */
+  --prio-alta: #FFD700;    /* dourado */
+  --prio-media: #60A5FA;   /* azul suave */
+  --prio-baixa: #e5e7eb;   /* cinza claro */
+
+  --accent: #5A6C57;
+  --primary: var(--accent);
+
+  --transition-short: 140ms;
+  --transition-medium: 220ms;
+}
+
+/* ---------- Reset / Base ---------- */
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family: 'Montserrat', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg);
+  color: #0f172a;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  -webkit-text-size-adjust:100%;
+}
+
+/* utility */
+.hidden{ display:none !important; }
+.grow{ flex:1 }
+
+/* focus visible */
+:focus{ outline-offset:3px }
+
+/* ---------- Navbar ---------- */
+.navbar{
+  position:sticky;
+  top:0;
+  z-index:50;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:10px 16px;
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(6px);
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex; gap:10px; align-items:center; cursor:pointer}
+.brand .logo{font-size:20px; font-weight:700; color: #111;}
+.brand-text{font-weight:700; letter-spacing:.3px; color:#333}
+.nav-right{display:flex; align-items:center; gap:10px; position:relative}
+
+/* chips / filtros */
+.chip{
+  border:1px solid var(--line);
+  background:#fff;
+  padding:7px 12px;
+  border-radius:999px;
+  cursor:pointer;
+  font-weight:600;
+  font-size:13px;
+  transition: transform var(--transition-short) ease, background var(--transition-short) ease, box-shadow var(--transition-short) ease;
+}
+.chip:hover{ transform:translateY(-2px) }
+.chip.active{ background:var(--primary); color:#fff; border-color:transparent; box-shadow: 0 8px 20px rgba(90,108,87,0.08); }
+
+/* buttons */
+.btn{
+  border:1px solid var(--line);
+  padding:7px 12px;
+  border-radius:10px;
+  background:#fff;
+  cursor:pointer;
+  font-weight:600;
+  transition: transform var(--transition-short) ease, box-shadow var(--transition-short) ease, background var(--transition-short) ease;
+}
+.btn:hover{ transform:translateY(-1px) }
+.btn.primary{ background:var(--primary); color:#fff; border-color:transparent; box-shadow: 0 10px 22px rgba(90,108,87,0.08); }
+.btn.ghost{ background:transparent; border-color:transparent; }
+.btn.danger{ background:#fff5f5; color:#b42318; border-color:#ffd6d1; }
+
+/* small icon button */
+.icon-btn{
+  border:1px solid var(--line);
+  background:#fff;
+  border-radius:10px;
+  padding:6px 8px;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+ /* Consolidated close button styling */
+.icon-btn.close{
+  width:38px; height:38px; padding:0;
+  display:inline-flex; align-items:center; justify-content:center;
+  border-radius:10px; background:#fff; border:1px solid var(--line);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.04);
+  color:#222; cursor:pointer;
+  transition: background var(--transition-short) ease, color var(--transition-short) ease, box-shadow var(--transition-short) ease;
+}
+.icon-btn.close::before{
+  content: "✕";
+  font-size: 18px;
+  line-height:1;
+  color: currentColor;
+}
+.icon-btn.close:hover, .icon-btn.close:focus{
+  background: rgba(0,0,0,0.06);
+  color:#111;
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(90,108,87,0.06);
+}
+
+/* divider */
+.divider{ width:1px; height:28px; background:var(--line); margin:0 6px }
+
+/* Avatar */
+.avatar-btn{
+  width:40px; height:40px; border-radius:50%; overflow:hidden; border:2px solid #fff; display:inline-flex; align-items:center; justify-content:center; cursor:pointer;
+}
+.avatar-btn img, .user-info img, #publicAvatar, #publicHeaderAvatar, #avatarImg, #dropdownAvatar{
+  width:100%; height:100%; object-fit:cover; border-radius:50%;
+  background: transparent;
+  display:block;
+}
+
+/* dropdown */
+.dropdown{
+  position:absolute;
+  right:0;
+  top:56px;
+  width:250px;
+  background:var(--card-bg);
+  border:1px solid var(--line);
+  border-radius:12px;
+  box-shadow: var(--shadow);
+  padding:10px;
+  display:none;
+}
+.dropdown.show{ display:block; }
+.dropdown .user-info{ display:flex; gap:10px; align-items:center; margin-bottom:8px }
+
+/* ---------- Public header (compact) ---------- */
+.public-header{
+  position:sticky; top:58px; z-index:40; display:flex; align-items:center; justify-content:space-between;
+  padding:8px 14px;
+  background: transparent;
+  border-bottom:0;
+}
+.public-header.hidden{ display:none; }
+
+/* ---------- Layout container ---------- */
+.container{
+  max-width: var(--max-page-width);
+  margin:18px auto;
+  padding:0 16px;
+}
+
+/* ---------- Masonry / Grid (Pinterest-like) ---------- */
+.masonry{
+  display:grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); /* cards menores por padrão */
+  gap: var(--gap);
+  align-items:start;
+  margin-top:6px;
+}
+
+/* small screens fallback */
+@media (max-width:420px){
+  .masonry{ grid-template-columns: 1fr; gap:12px; padding-bottom:72px }
+}
+
+/* ---------- Cards (estilo Pinterest) ---------- */
+.card{
+  background:var(--card-bg);
+  border-radius: var(--card-radius);
+  box-shadow: 0 6px 18px rgba(16,24,40,0.06);
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  position:relative;
+  border: 1px solid rgba(0,0,0,0.03);
+  transition: transform var(--transition-short) ease, box-shadow var(--transition-short) ease;
+  max-width: 260px; /* menor, mais compacto */
+  margin: 0 auto;
+}
+.card:hover{ transform: translateY(-6px); box-shadow: 0 18px 48px rgba(16,24,40,0.08); }
+
+/* --------- Barra fina de prioridade (lado esquerdo) --------- */
+.card .prio{
+  position:absolute;
+  left:0;
+  top:0;
+  bottom:0;
+  width:var(--prio-width);
+  border-top-left-radius: calc(var(--card-radius));
+  border-bottom-left-radius: calc(var(--card-radius));
+  box-shadow: inset 0 0 0 rgba(0,0,0,0.02);
+}
+.card[data-priority="alta"] .prio { background: var(--prio-alta); }
+.card[data-priority="media"] .prio { background: var(--prio-media); }
+.card[data-priority="média"] .prio { background: var(--prio-media); }
+.card[data-priority="baixa"] .prio { background: var(--prio-baixa); }
+
+/* Imagem do card */
+.card img.card-img, .card .card-img{
+  width:100%;
+  display:block;
+  object-fit:cover;
+  user-select:none;
+  -webkit-user-drag: none;
+  border-top-left-radius: calc(var(--card-radius) - 2px);
+  border-top-right-radius: calc(var(--card-radius) - 2px);
+  aspect-ratio: 3 / 4; /* visual mais vertical e compacto */
+  max-height: 320px;
+  height: auto;
+  background:#f6f6f6;
+}
+
+/* Corpo do card — título abaixo da imagem */
+.card .card-body{
+  padding: 10px 12px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  text-align:center;
+  align-items:center;
+}
+
+/* Truncar título em até 3 linhas */
+.card .title,
+.card-body .title,
+.card h4.title {
+  font-weight: 700;
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.2;
+  word-break: break-word;
+  text-align: center;
+
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+.card .note{
+  color:var(--muted);
+  font-size:.9rem;
+  line-height:1.2;
+  margin:0;
+}
+
+/* ações (botões) */
+.card .actions{
+  display:flex;
+  gap:8px;
+  justify-content:center;
+  margin-top:6px;
+  flex-wrap:wrap;
+}
+.card .btn{ padding:7px 10px; border-radius:10px; font-size:13px; }
+
+/* badge */
+.card .badge{
+  font-size:12px;
+  font-weight:700;
+  padding:6px 10px;
+  border-radius:999px;
+  background:var(--primary);
+  color:#fff;
+}
+
+/* reservado — overlay discreto (posicionado no canto superior direito sobre a imagem) */
+.reserved::after{
+  content:"Reservado";
+  position:absolute;
+  top:10px;
+  right:10px;
+  bottom:auto;
+  left:auto;
+  background: rgba(0,0,0,0.72);
+  color:#fff;
+  padding:6px 10px;
+  border-radius:999px;
+  font-size:12px;
+  z-index:12; /* garante que fique acima da imagem */
+  pointer-events:none; /* não atrapalha cliques */
+  box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+  transform-origin: top right;
+  /* garantir contraste e legibilidade em tamanhos pequenos */
+  white-space: nowrap;
+}
+.reserved .card-body{ opacity:0.96; }
+
+/* ---------- FAB ---------- */
+.fab{
+  position:fixed; right:18px; bottom:18px; width:56px; height:56px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center; font-size:26px; color:#fff; background:var(--primary);
+  border:none; cursor:pointer; box-shadow: 0 16px 40px rgba(16,24,40,0.12);
+  transition: transform var(--transition-short) ease, box-shadow var(--transition-short) ease, opacity var(--transition-short) ease;
+}
+.fab:active{ transform: scale(.98) }
+@media (max-width:420px){ .fab{ width:52px; height:52px; right:14px; bottom:14px } }
+
+/* Fallback CSS to attempt hiding the FAB when public view is active. */
+main#public:not(.hidden) ~ .fab,
+#public:not(.hidden) ~ .fab { display:none !important; }
+#public:not(.hidden) .fab { display:none !important; }
+
+/* ---------- Auth / Forms ---------- */
+.auth-container{ min-height:100vh; display:grid; place-items:center; padding:24px }
+.auth-card{
+  width:min(520px, 96vw);
+  background:#fff; border-radius:14px; box-shadow: var(--shadow); padding:18px;
+  border:1px solid var(--line);
+}
+.auth-tabs{ display:flex; gap:6px; background:#f6f8fb; padding:6px; border-radius:999px; margin-bottom:12px; }
+.auth-tabs button{ flex:1; border:none; padding:10px; border-radius:999px; cursor:pointer; background:transparent; font-weight:700 }
+.auth-tabs button.active{ background:#fff; box-shadow: var(--shadow); border:1px solid var(--line) }
+.form{ display:none }
+.form.active{ display:block }
+.form-group{ display:flex; flex-direction:column; gap:8px; margin-bottom:12px }
+input, textarea, select{ border:1px solid var(--line); padding:10px 12px; border-radius:10px; background:#fff; outline:none; font-size:14px }
+input:focus, textarea:focus, select:focus{ box-shadow: 0 0 0 4px rgba(90,108,87,0.06); border-color:#cfd6df; }
+
+.small{ font-size:12px }
+.muted{ color:var(--muted) }
+.error{ color:#b42318; min-height:1.25em }
+
+/* ---------- Modal base (dialog) ---------- */
+dialog.modal{
+  border:none;
+  padding:0;
+  background:transparent;
+}
+dialog::backdrop{
+  background: rgba(0,0,0,0.36);
+  animation: backFadeIn var(--transition-medium) ease forwards;
+}
+dialog.closing::backdrop{
+  animation: backFadeOut var(--transition-medium) ease forwards;
+}
+@keyframes backFadeIn{ from{ opacity:0 } to{ opacity:1 } }
+@keyframes backFadeOut{ from{ opacity:1 } to{ opacity:0 } }
+
+/* Card inside modal */
+.modal-card{
+  margin: 20px;
+  background:#fff;
+  border-radius:12px;
+  box-shadow: 0 22px 72px rgba(16,24,40,0.14);
+  padding:12px;
+  max-width: 96vw;
+  width: 760px;
+  border:1px solid var(--line);
+  overflow:hidden;
+  transition: transform var(--transition-medium) ease, opacity var(--transition-medium) ease;
+  transform: translateY(6px);
+  opacity: 0;
+}
+dialog[open] .modal-card{
+  transform: translateY(0);
+  opacity: 1;
+}
+dialog.closing .modal-card{
+  transform: translateY(10px);
+  opacity: 0;
+}
+
+/* modal header */
+.modal-header{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:8px }
+.modal-header h3{ margin:0; font-size:1.05rem; font-weight:700 }
+
+/* ---------- View modal specific (two-column layout) ---------- */
+.view-modal-card{ padding:10px; max-width: 920px; }
+.view-grid{
+  display:grid;
+  grid-template-columns: 1fr;
+  gap:14px;
+  align-items:start;
+}
+
+/* image wrapper */
+.view-img-wrap{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:6px;
+}
+.view-img{
+  width:100%;
+  height:auto;
+  max-height:60vh;
+  object-fit:cover;
+  border-radius:10px;
+  box-shadow: 0 12px 36px rgba(16,24,40,0.12);
+  display:block;
+}
+
+/* details column */
+.view-details{ display:flex; flex-direction:column; gap:10px; }
+.meta{ color:var(--muted); font-size:0.95rem; margin:0; }
+.view-details .note{ color:var(--muted); margin-top:6px; }
+
+/* action buttons in modal */
+.view-actions{ display:flex; gap:10px; margin-top:6px; flex-wrap:wrap; }
+.view-actions .btn{ padding:8px 12px; border-radius:10px; }
+
+/* reserve inline form inside same modal */
+.reserve-inline{ margin-top:12px; border-top:1px dashed #edf2f7; padding-top:12px; }
+.reserve-inline .form-group{ margin-bottom:10px; }
+.reserve-inline input, .reserve-inline textarea{ width:100%; }
+
+/* reserve feedback */
+.reserve-feedback{ display:none; margin-top:8px; }
+.reserve-feedback.show{ display:block; }
+.progress{ height:8px; background:#f1f5f9; border-radius:999px; overflow:hidden; border:1px solid var(--line); }
+.progress .bar{ width:0%; height:100%; background:var(--primary); animation: loadProg 1s ease forwards; }
+@keyframes loadProg{ to{ width:100% } }
+
+/* toast */
+.toast{
+  position:fixed; left:50%; bottom:22px; transform:translateX(-50%) translateY(16px);
+  background:#111827; color:#fff; padding:10px 14px; border-radius:12px; box-shadow: 0 10px 30px rgba(16,24,40,0.3);
+  opacity:0; pointer-events:none; transition: opacity var(--transition-short) ease, transform var(--transition-short) ease; z-index:120;
+}
+.toast.show{ opacity:1; transform:translateX(-50%) translateY(0); pointer-events:auto; }
+
+/* ---------- Responsive behavior ---------- */
+@media (min-width: 860px){
+  .view-grid{ grid-template-columns: 48% 52%; } /* imagem esquerda, detalhes direita */
+  .modal-card{ width: min(920px, 92vw); }
+}
+@media (min-width: 1200px){
+  .masonry{ grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+}
+
+/* small screens adjustments */
+@media (max-width: 520px){
+  .modal-card{ width: calc(100vw - 32px); margin: 12px; padding:12px; border-radius:12px; }
+  .view-img{ max-height: 40vh; }
+  .view-actions{ flex-direction:column; }
+  .card img.card-img{ aspect-ratio: 3/4; max-height: 300px; }
+}
+
+/* accessibility */
+button:focus, a:focus, input:focus, textarea:focus{ outline: 3px solid rgba(90,108,87,0.12); outline-offset:2px }
+
+/* small polish */
+.card .title{ font-size: 0.98rem; text-align:center; }
+
+/* ----------------------------
+   CÍRCULO DO CASAL (VIEW PÚBLICA)
+   reduzido para ficar proporcional aos cards
+   ---------------------------- */
+.casal-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 18px 0 6px 0;
+  position: relative; /* garante que o z-index funcione */
+  z-index: 1; /* coloca atrás de outros elementos que sejam 900 */
+}
+
+#casalImg {
+  display: block; /* garante que a imagem apareça */
+  max-width: 100%; 
+  height: auto;
+  z-index: 10; /* força a imagem do casal ficar na frente */
+  position: relative; /* necessário pro z-index funcionar */
+}
+
+.casal-container{
+  text-align:center;
+  pointer-events:auto;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+.casal-circle{
+  width:160px; /* reduzido para ficar proporcional */
+  height:160px;
+  max-width: 180px;
+  max-height: 180px;
+  border-radius:50%;
+  overflow:hidden;
+  margin:0 auto;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+  background: #fff;
+  border: 2px solid rgba(0,0,0,0.06);
+  transition: transform 0.45s ease, opacity 0.45s ease;
+}
+.casal-circle img{ width:100%; height:100%; object-fit:cover; display:block; }
+.casal-nome{
+  margin-top:10px;
+  font-size:1.02rem;
+  font-weight:700;
+  color:#222;
+}
+
+/* Quando estiver "escondido" ao rolar */
+.casal-hidden{
+  opacity:0;
+  transform: scale(0.85) translateY(-6px);
+  pointer-events:none;
+}
+
+/* Evita que o grid publique fique por baixo do círculo */
+#public .masonry{ padding-top: 8px; margin-top: 8px; }
+
+/* Em telas pequenas reduzir o círculo */
+@media (max-width: 520px){
+  .casal-circle{ width:120px; height:120px; }
+  .casal-nome{ font-size:1rem; }
+}
+
+/* ----------------------------
+   Compatibilidade / pequenos utilitários
+   ---------------------------- */
+@supports not (aspect-ratio: 1 / 1) {
+  .card img.card-img{
+    height: auto;
+    max-height: 320px;
+  }
+}
+
+/* Evita que fab apareça quando view pública estiver ativa (fallback) */
+main#public:not(.hidden) ~ .fab,
+#public:not(.hidden) ~ .fab { display:none !important; }
+
+.brand .logo::before{ content: '' !important; }
+
+/* final do arquivo */
+/* Esconde o botão "Reservar" nos cards da página pública */
+#public .card .actions .btn.primary {
+  display: none !important;
+}
+
+/* =============================
+   DUPLICATE FILTERS FIX
+   - Em desktop: mostrar filtros da navbar (#filter*) e ocultar #publicFilter*
+   - Em mobile : mostrar filtros do public-header (#publicFilter*) e ocultar #filter*
+   Este bloco evita que "Todos / Disponível / Reservados" apareçam duas vezes.
+   ============================= */
+
+/* Desktop (a partir de 521px): preferir navbar */
+@media (min-width: 521px) {
+  /* ocultar chips do public-header (caso existam) */
+  .public-header .chip { display: none !important; }
+  /* garantir que os IDs públicos não apareçam no desktop */
+  #publicFilterAll, #publicFilterAvailable, #publicFilterReserved { display: none !important; }
+  /* garantir que os filtros normais apareçam */
+  #filterAll, #filterAvailable, #filterReserved { display: inline-flex !important; }
+}
+
+/* Mobile (520px e abaixo): preferir public-header */
+@media (max-width: 520px) {
+  /* ocultar chips da navbar para evitar duplicação (mostramos os do public-header) */
+  .navbar .chip, .nav-right .chip { display: none !important; }
+  /* esconder os filtros desktop quando em mobile */
+  #filterAll, #filterAvailable, #filterReserved { display: none !important; }
+
+  /* expor os filtros públicos */
+  #publicFilterAll, #publicFilterAvailable, #publicFilterReserved { display: inline-flex !important; }
+
+  /* ajustar public-header para exibir os filtros centralizados e com espaçamento agradável */
+  .public-header {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+  }
+  .public-header .chip {
+    display: inline-flex !important;
+    margin: 0 4px !important;
+    padding: 6px 10px !important;
+    font-size: 13px !important;
+  }
+}
+
+/* Fallback extra: caso algum filtro esteja duplicado em locais não previstos,
+   forçamos que só um conjunto por container principal apareça:
+   - se #public existe e não está hidden, esconder .navbar .chip (mobile covered this, but safe)
+*/
+#public:not(.hidden) ~ .navbar .chip,
+#public:not(.hidden) .navbar .chip {
+  display: none !important;
+}
+
+/* =============================
+   PATCH MOBILE FINAL — navbar como no public header
+   Centraliza brand + usuário e coloca opções abaixo, permitindo rolagem normal.
+   Cole este bloco no FINAL do style.css (substitua os patches móveis anteriores).
+   ============================= */
+@media (max-width: 520px) {
+
+  /* torna o header não-sticky no mobile and empilha elementos */
+  .navbar {
+    position: relative !important; /* permite rolar a página normalmente */
+    top: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    padding: 10px 12px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    background: rgba(255,255,255,0.98) !important; /* mantém legibilidade */
+    border-bottom: 1px solid var(--line) !important;
+  }
+
+  /* marca (logo) no topo, centralizada */
+  .brand {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    width: 100% !important;
+    text-align: center !important;
+    min-width: 0 !important;
+  }
+  .brand .logo, .brand-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* container de perfil / usuário fica centralizado semelhante ao public-header */
+  .nav-right {
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    padding: 6px 0 !important;
+    min-width: 0 !important;
+    overflow: visible !important;
+  }
+
+  /* perfil: avatar e nome centralizados, sem truncar visualmente */
+  .nav-right .user-info,
+  .nav-right .user,
+  .nav-right .username,
+  .nav-right .profile-name {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    width: auto !important;
+    max-width: 92% !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    padding: 2px 6px !important;
+  }
+
+  /* avatar no centro com tamanho levemente menor para caber bem */
+  .nav-right .avatar-btn {
+    width: 44px !important;
+    height: 44px !important;
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+  }
+  .nav-right .avatar-btn img { width:100%; height:100%; object-fit:cover; }
+
+  /* opções / chips / botões ficam em linha centralizada, e quebram em múltiplas linhas se necessário */
+  .nav-right .chip,
+  .nav-right .btn,
+  .nav-right .icon-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 6px 10px !important;
+    margin: 2px !important;
+    flex: 0 0 auto !important;
+    max-width: 48% !important; /* permite duas colunas quando estreito */
+    box-sizing: border-box !important;
+  }
+
+  /* quando ficar super estreito: reduz um pouco o tamanho e empilha */
+  @media (max-width: 380px) {
+    .nav-right { gap: 6px !important; padding-top: 4px !important; }
+    .nav-right .chip, .nav-right .btn, .nav-right .icon-btn { max-width: 100% !important; width: auto !important; }
+  }
+
+  /* dropdown posicionado abaixo dos controles e centralizado */
+  .dropdown {
+    position: absolute !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    top: calc(100% + 8px) !important;
+    min-width: 220px !important;
+    max-width: calc(100% - 24px) !important;
+    box-sizing: border-box !important;
+  }
+
+  /* evita overflow horizontal global */
+  html, body, #app, .app-root, #public {
+    overflow-x: hidden !important;
+  }
+} /* fim PATCH MOBILE FINAL */
+
+/* =========================
+   PATCH ESTÉTICO PROFISSIONAL (só CSS)
+   Cole no final do style.css
+   ========================= */
+
+/* 1) Fonte mais neutra e variável (colocar no topo do CSS é ideal, mas funciona aqui também) */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap');
+
+:root{
+  --ui-radius: 12px;
+  --shadow-soft: 0 8px 24px rgba(16,24,40,0.06);
+  --shadow-deep: 0 20px 60px rgba(16,24,40,0.12);
+  --glass: rgba(255,255,255,0.7);
+  --muted-2: #7a8794;
+  --accent-2: #49624e;
+  --gradient-btn: linear-gradient(90deg,#566a55 0%,#748e73 100%);
+  --card-gradient-gloss: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0));
+}
+
+/* Tipografia: base mais neutra e legível */
+html,body { font-family: 'Inter', 'Montserrat', system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+h1,h2,h3,h4,h5 { font-weight:700; letter-spacing: -0.02em; }
+p, .note, .meta { color: var(--muted-2); }
+
+/* Global subtle background sheen */
+body::after{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  background: radial-gradient(1000px 600px at 10% 10%, rgba(87,107,92,0.02), transparent 10%),
+              radial-gradient(800px 600px at 90% 80%, rgba(75,87,106,0.02), transparent 10%);
+  z-index:0;
+}
+
+/* Navbar: suavizar e dar profundidade */
+.navbar{
+  transition: background 240ms ease, box-shadow 240ms ease, transform 240ms ease;
+  background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(255,255,255,0.94));
+  border-bottom: 1px solid rgba(16,24,40,0.04);
+  box-shadow: var(--shadow-soft);
+  border-radius: 0 0 calc(var(--ui-radius) - 6px) calc(var(--ui-radius) - 6px);
+}
+
+/* Dropdown card polishing */
+.dropdown{
+  border-radius: calc(var(--ui-radius) - 2px);
+  box-shadow: var(--shadow-deep);
+  border: 1px solid rgba(16,24,40,0.06);
+  padding: 12px;
+}
+
+/* Cards: brilho sutil + hover mais elegante */
+.card{
+  border-radius: var(--ui-radius);
+  box-shadow: var(--shadow-soft);
+  transition: transform 320ms cubic-bezier(.2,.9,.2,1), box-shadow 320ms ease, border-color 220ms ease;
+  border: 1px solid rgba(16,24,40,0.035);
+  background-image: var(--card-gradient-gloss);
+  will-change: transform;
+}
+
+/* Hover/Focus do card */
+.card:hover, .card:focus-within{
+  transform: translateY(-8px) scale(1.01);
+  box-shadow: var(--shadow-deep);
+  border-color: rgba(16,24,40,0.06);
+}
+
+/* overlay discreto para melhorar legibilidade do título sobre imagens longas */
+.card .img-overlay{
+  position:absolute;
+  left:0; right:0; bottom:0;
+  height: 36%;
+  background: linear-gradient(0deg, rgba(0,0,0,0.32), rgba(0,0,0,0));
+  pointer-events:none;
+  border-bottom-left-radius: calc(var(--ui-radius) - 2px);
+  border-bottom-right-radius: calc(var(--ui-radius) - 2px);
+}
+
+/* imagens: transições suaves e placeholder handling */
+.card img.card-img, .view-img, .casal-circle img {
+  transition: opacity 260ms ease, transform 360ms cubic-bezier(.2,.9,.2,1);
+  backface-visibility: hidden;
+}
+
+/* Badge / Reserved polido */
+.card .badge{
+  box-shadow: 0 6px 18px rgba(0,0,0,0.10);
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  padding:6px 9px;
+}
+
+/* reserved overlay modernizado */
+.reserved::after{
+  background: linear-gradient(90deg, rgba(0,0,0,0.78), rgba(0,0,0,0.6));
+  color: #fff;
+  font-weight:700;
+  font-size:12px;
+  transform: translateZ(0);
+}
+
+/* Buttons: mais full-bodied e com micro-interações */
+.btn.primary{
+  background: var(--gradient-btn);
+  border: none;
+  color: #fff;
+  box-shadow: 0 10px 30px rgba(71,86,72,0.14);
+  transition: transform 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
+}
+.btn.primary:hover{ transform: translateY(-2px) scale(1.01); box-shadow: 0 18px 40px rgba(71,86,72,0.18); }
+.btn:active{ transform: translateY(0) scale(.995); }
+
+/* ghost / subtle */
+.btn.ghost{ background: transparent; border: 1px solid rgba(16,24,40,0.06); color: var(--accent-2); }
+
+/* Chips */
+.chip{
+  transition: transform 160ms ease, background 160ms ease, color 160ms ease;
+}
+.chip:hover{ transform: translateY(-2px); box-shadow: 0 8px 20px rgba(16,24,40,0.04); }
+
+/* FAB aprimorado */
+.fab{
+  background: linear-gradient(135deg,#37493f,#5f7a61);
+  box-shadow: 0 20px 60px rgba(55,73,63,0.22);
+  border: none;
+  transition: transform 180ms cubic-bezier(.2,.9,.2,1), box-shadow 180ms ease;
+}
+.fab:hover{ transform: translateY(-4px) scale(1.02); box-shadow: 0 26px 80px rgba(55,73,63,0.26); }
+
+/* Inputs: borda suave e glow no foco */
+input, textarea, select{
+  border-radius: 10px;
+  border: 1px solid rgba(16,24,40,0.06);
+  transition: box-shadow 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+input:focus, textarea:focus, select:focus{
+  box-shadow: 0 8px 30px rgba(90,108,87,0.08);
+  border-color: rgba(90,108,87,0.14);
+  transform: translateY(-1px);
+}
+
+/* foco acessível refinado (mantém contraste e visibilidade) */
+:focus{
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(90,108,87,0.06);
+  border-radius: calc(var(--ui-radius) - 2px);
+}
+
+/* Skeleton loading (utilizável onde quiser: add class .skeleton) */
+.skeleton{
+  background: linear-gradient(90deg, rgba(0,0,0,0.04) 0%, rgba(0,0,0,0.03) 50%, rgba(0,0,0,0.04) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+  border-radius: 8px;
+}
+@keyframes shimmer{
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* small polish para badges e labels */
+.badge, .chip { transition: transform 140ms ease, box-shadow 140ms ease; }
+
+/* Scrollbar fino para desktop (estético) */
+@media (min-width: 860px) {
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: rgba(16,24,40,0.06); border-radius: 999px; border: 2px solid rgba(255,255,255,0.02); }
+  ::-webkit-scrollbar-track { background: transparent; }
+}
+
+/* Small responsive tweaks: reduzir espaçamento em telas pequenas para aparência mais compacta */
+@media (max-width: 520px) {
+  .container { padding-left: 10px !important; padding-right: 10px !important; }
+  .card .card-body { padding: 8px 10px !important; }
+  .chip { padding: 6px 8px !important; font-size: 12px !important; }
+  .brand .logo { font-size: 18px !important; }
+}
+
+/* Extra: utilitário para imagens com efeito de "lente" ao hover (opcional) */
+.card:hover img.card-img { transform: scale(1.02); filter: saturate(1.03) contrast(1.02); }
+
+/* fim do PATCH ESTÉTICO */

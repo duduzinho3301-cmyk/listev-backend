@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ListEV — Lista de Presentes</title>
+<script>
+  // substitui pela URL do backend no Render (sem barra no final)
+  window.LISTEV_API_BASE = 'https://SEU_BACKEND.onrender.com';
+  // opcional: window.__LISTEV_CONFIG__ = { API_BASE: 'https://SEU_BACKEND.onrender.com' };
+</script>
+<script type="module" src="/script.js"></script>
+
+  <!-- Fonte -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- CSS (caminho absoluto para evitar confusões de rota) -->
+  <link rel="stylesheet" href="/style.css" />
+  <style>
+    /* --- Logo elegante --- */
+    .logo {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 1.4rem;
+      color: #e60023; /* tom Pinterest */
+      letter-spacing: 0.2px;
+    }
+    .brand-text {
+      font-weight: 600;
+      font-size: 1.0rem;
+      margin-left: 6px;
+      color: #333;
+    }
+
+    /* --- Esconder o botão duplicado "Adicionar item" na navbar --- */
+    #addItemBtn { display: none !important; }
+
+    /* --- Botão fechar modal (X) visível e acessível --- */
+    .icon-btn.close {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 6px;
+      transition: background 0.12s ease, color 0.12s ease;
+      width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center;
+      color: #333; font-size: 18px; line-height: 1;
+    }
+    .icon-btn.close::before { content: "✕"; font-size: 18px; color: currentColor; display: inline-block; transform: translateY(-1px); }
+    .icon-btn.close:hover, .icon-btn.close:focus { background: rgba(0,0,0,0.06); outline: none; box-shadow: 0 0 0 3px rgba(230,0,35,0.08); color: #111; }
+
+    /* --- Cards estilo Pinterest --- */
+    .card { display:flex; flex-direction:column; border-radius:12px; overflow:hidden; background:#fff; box-shadow:0 2px 6px rgba(0,0,0,0.08); margin:0 auto; max-width:320px; width:100%; align-self:start; }
+    .card-img { width:100%; height:180px; display:block; object-fit:cover; background:#f6f6f6; }
+    .card-body { padding:10px 12px 14px; text-align:left; display:flex; flex-direction:column; gap:6px; }
+    .card-body .title { font-size:1rem; font-weight:600; margin:0; line-height:1.2; color:#222; word-break:break-word; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; line-clamp:3; overflow:hidden; }
+    .card-body .note { font-size:0.85rem; color:#555; margin:0; min-height:1.2em; }
+    .card .meta-row { display:flex; justify-content:space-between; gap:8px; align-items:center; margin-top:6px; font-size:0.85rem; color:#666; }
+
+    /* --- Grid responsivo --- */
+    .masonry { display:grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap:16px; padding:12px; box-sizing:border-box; align-items:start; }
+
+    .btn.primary { background-color:#e60023; color:#fff; }
+    .fab { position:fixed; right:18px; bottom:22px; width:56px; height:56px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:28px; box-shadow:0 6px 18px rgba(0,0,0,0.18); border:none; cursor:pointer; background:linear-gradient(180deg,#ff2b3a,#e60023); color:#fff; }
+
+    img[alt][src=""], img[alt]:not([src]) { display:inline-block; background:#f2f2f2; min-height:60px; }
+
+    @media (max-width:420px) {
+      .card-img { height:140px; }
+      .masonry { gap:12px; padding:10px; }
+      .logo { font-size:1.2rem; }
+      .brand-text { display:none; }
+    }
+
+    /* -------------------------
+       Estilos para a parte dos convidados (círculo do casal)
+       ------------------------- */
+    .casal-wrap { display:flex; justify-content:center; align-items:center; margin:18px 0 6px 0; transition:transform 0.45s ease, opacity 0.45s ease; z-index:900; }
+    .casal-container { text-align:center; pointer-events:auto; transition:opacity 0.45s ease, transform 0.45s ease; }
+    .casal-circle { width:150px; height:150px; border-radius:50%; overflow:hidden; margin:0 auto; box-shadow:0 6px 20px rgba(0,0,0,0.12); background:#eee; transition:transform 0.45s ease, opacity 0.45s ease; position:relative; }
+    .casal-circle img { width:100%; height:100%; object-fit:cover; display:block; position:relative; z-index:10; }
+    .casal-nome { margin-top:10px; font-size:1.05rem; font-weight:700; color:#222; }
+    .casal-hidden { opacity:0; transform:scale(0.85) translateY(-6px); pointer-events:none; }
+
+    #public .masonry { margin-top:8px; padding-top:8px; }
+
+    @media (max-width:520px) { .casal-circle { width:120px; height:120px; } .casal-nome { font-size:1rem; } }
+
+    /* Oculta avatars duplicados no header público */
+    #public .public-header .public-info img, #publicHeader .public-info img { display:none !important; visibility:hidden !important; width:0 !important; height:0 !important; margin:0 !important; padding:0 !important; border:none !important; overflow:hidden !important; }
+
+  </style>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' ry='20' fill='%23e60023'/%3E%3Ctext x='50%25' y='70%25' font-size='80' text-anchor='middle' fill='white' font-family='Arial,sans-serif'%3EL%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+
+  <!-- ---------- AUTH (login / signup) ---------- -->
+  <main id="auth" class="auth-container">
+    <div class="auth-card" role="region" aria-label="Autenticação">
+      <div class="auth-tabs" role="tablist" aria-label="Entrar ou criar conta">
+        <button id="tabLogin" class="active" role="tab" aria-selected="true" type="button" aria-controls="loginForm">Entrar</button>
+        <button id="tabSignup" role="tab" aria-selected="false" type="button" aria-controls="signupForm">Criar conta</button>
+      </div>
+
+      <form id="loginForm" class="form active" autocomplete="username">
+        <div class="form-group">
+          <label for="loginUser">Usuário</label>
+          <input id="loginUser" name="username" type="text" required />
+        </div>
+        <div class="form-group">
+          <label for="loginPass">Senha</label>
+          <input id="loginPass" name="password" type="password" required autocomplete="current-password" />
+        </div>
+        <button class="btn primary" type="submit">Entrar</button>
+        <p id="loginError" class="error" role="alert" aria-live="polite"></p>
+      </form>
+
+      <form id="signupForm" class="form" autocomplete="off">
+        <div class="form-group">
+          <label for="signupUser">Usuário</label>
+          <input id="signupUser" name="username" type="text" minlength="3" required />
+        </div>
+        <div class="form-group">
+          <label for="signupPass">Senha</label>
+          <input id="signupPass" name="password" type="password" minlength="6" required autocomplete="new-password" />
+        </div>
+        <div class="form-group">
+          <label for="signupConfirm">Confirmar senha</label>
+          <input id="signupConfirm" type="password" minlength="6" required />
+        </div>
+        <button class="btn primary" type="submit">Criar conta</button>
+        <p id="signupError" class="error" role="alert" aria-live="polite"></p>
+      </form>
+    </div>
+  </main>
+
+  <!-- ---------- APP (proprietário ou convidado) ---------- -->
+  <main id="app" class="container hidden" aria-live="polite">
+
+    <!-- Navbar / Header -->
+    <header class="navbar" id="ownerHeader">
+      <div class="brand" id="brand">
+        <span class="logo">ListEV</span>
+        <span class="brand-text">Lista de Presentes</span>
+      </div>
+
+      <div class="nav-right">
+        <button id="filterAll" class="chip active" data-filter="all" type="button">Todos</button>
+        <button id="filterAvailable" class="chip" data-filter="available" type="button">Disponíveis</button>
+        <button id="filterReserved" class="chip" data-filter="reserved" type="button">Reservados</button>
+
+        <div class="divider" aria-hidden="true"></div>
+
+        <button id="shareBtn" class="btn ghost" title="Compartilhar lista" type="button">Compartilhar</button>
+        <button id="addItemBtn" class="btn primary" title="Adicionar presente" type="button">Adicionar item</button>
+
+        <div class="profile-menu" style="position:relative">
+          <button id="profileBtn" class="avatar-btn" aria-haspopup="menu" aria-expanded="false" title="Abrir menu do perfil" type="button">
+            <img id="avatarImg" alt="Avatar do usuário" src="casal.jpg" />
+          </button>
+
+          <div id="profileDropdown" class="dropdown" role="menu" aria-hidden="true">
+            <div class="user-info">
+              <img id="dropdownAvatar" alt="avatar" src="casal.jpg" />
+              <div>
+                <div id="dropdownName" class="name"></div>
+                <div id="dropdownUser" class="username"></div>
+              </div>
+            </div>
+
+            <button id="editProfileBtn" class="dropdown-item btn" role="menuitem" type="button">Editar perfil</button>
+            <button id="copyShareBtn" class="dropdown-item btn" role="menuitem" type="button">Copiar link da lista</button>
+            <button id="logoutBtn" class="dropdown-item btn danger" role="menuitem" type="button">Sair</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Barra fixa modo público (visível só em view pública) -->
+    <div id="publicHeader" class="public-header hidden" aria-hidden="true">
+      <div class="public-info">
+        <img id="publicHeaderAvatar" alt="avatar público" src="casal.jpg" />
+        <div>
+          <div id="publicHeaderName" class="name"></div>
+          <div id="publicHeaderUser" class="username"></div>
+        </div>
+      </div>
+
+      <div class="public-actions">
+        <button id="publicFilterAll" class="chip active" data-filter="all" type="button">Todos</button>
+        <button id="publicFilterAvailable" class="chip" data-filter="available" type="button">Disponíveis</button>
+        <button id="publicFilterReserved" class="chip" data-filter="reserved" type="button">Reservados</button>
+      </div>
+    </div>
+
+    <!-- Grid principal (cards) -->
+    <section id="grid" class="masonry" aria-label="Lista de presentes"></section>
+
+    <!-- Floating Action Button (mobile) -->
+    <button id="fabAdd" class="fab" title="Adicionar presente" aria-label="Adicionar presente" type="button">＋</button>
+  </main>
+
+  <!-- ---------- VIEW PÚBLICA (rota #/list/:username) ---------- -->
+  <main id="public" class="hidden" aria-hidden="true">
+    <!-- Casal centralizado no topo (apenas na view pública) -->
+    <div class="casal-wrap" id="casalWrap" aria-hidden="false">
+      <div class="casal-container" id="casalContainer">
+        <div class="casal-circle" role="img" aria-label="Foto do casal">
+          <!-- Substitua src abaixo pela URL real da foto do casal -->
+          <img id="casalImg" src="casal.jpg" alt="casal" />
+        </div>
+        <div class="casal-nome" id="casalNome">Nome do Casal</div>
+      </div>
+    </div>
+
+    <header class="public-header">
+      <div class="public-info">
+        <img id="publicAvatar" alt="avatar público" src="casal.jpg" />
+        <div>
+          <div id="publicDisplay" class="name"></div>
+          <div id="publicUser" class="username"></div>
+        </div>
+      </div>
+    </header>
+
+    <section class="container">
+      <section id="gridPublic" class="masonry" aria-label="Lista de presentes pública"></section>
+    </section>
+  </main>
+
+  <!-- MODAIS (view, item, reserve, profile) -->
+  <dialog id="viewModal" class="modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-card view-modal-card">
+      <div class="modal-header">
+        <h3 id="viewModalTitle">Título</h3>
+        <button type="button" class="icon-btn close" id="closeViewModal" aria-label="Fechar"></button>
+      </div>
+      <div class="view-content view-grid">
+        <div class="view-img-wrap">
+          <img id="viewModalImg" class="view-img" alt="Imagem do item" src="casal.jpg" />
+        </div>
+        <div class="view-details">
+          <p id="viewModalCategory" class="meta"></p>
+          <p id="viewModalPriority" class="meta"></p>
+          <p id="viewModalNote" class="note"></p>
+          <div class="view-actions">
+            <a id="viewModalLink" class="btn" href="#" target="_blank" rel="noopener">Ver produto</a>
+            <button id="viewModalReserveBtn" class="btn primary" type="button">Reservar</button>
+          </div>
+          <form id="viewReserveForm" class="reserve-inline hidden" method="dialog">
+            <div class="form-group">
+              <label for="viewReserveName">Seu nome</label>
+              <input id="viewReserveName" name="viewReserveName" type="text" maxlength="80" required />
+            </div>
+            <div class="form-group">
+              <label for="viewReserveMsg">Mensagem (opcional)</label>
+              <textarea id="viewReserveMsg" name="viewReserveMsg" rows="3" maxlength="300"></textarea>
+            </div>
+            <div class="modal-actions">
+              <button type="button" id="viewReserveCancel" class="btn">Cancelar</button>
+              <button type="submit" id="viewReserveConfirm" class="btn primary">Confirmar reserva</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="itemModal" class="modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <form id="itemForm" class="modal-card" method="dialog">
+      <div class="modal-header">
+        <h3 id="itemModalTitle">Adicionar presente</h3>
+        <button type="button" class="icon-btn close" id="closeItemModal" aria-label="Fechar"></button>
+      </div>
+      <div class="form-group">
+        <label for="itemName">Nome do produto</label>
+        <input id="itemName" type="text" required maxlength="140" />
+      </div>
+      <div class="form-group">
+        <label for="itemCategory">Categoria</label>
+        <select id="itemCategory" required>
+          <option value="cozinha">Cozinha</option>
+          <option value="quarto">Quarto</option>
+          <option value="banheiro">Banheiro</option>
+          <option value="sala">Sala</option>
+          <option value="pix">Pix</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="itemPriority">Prioridade</label>
+        <select id="itemPriority" required>
+          <option value="alta">Alta</option>
+          <option value="media">Média</option>
+          <option value="baixa">Baixa</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="itemLink">Link do produto</label>
+        <input id="itemLink" type="url" placeholder="https://..." />
+      </div>
+      <div class="form-group">
+        <label for="itemNote">Mensagem opcional</label>
+        <textarea id="itemNote" rows="3" maxlength="300" placeholder="Ex.: Por que escolhemos esse item…"></textarea>
+      </div>
+      <div class="modal-actions" style="display:flex; gap:8px; align-items:center;">
+        <button id="deleteItemBtn" class="btn" type="button" data-id="">Remover</button>
+        <div class="grow"></div>
+        <button class="btn" type="button" id="cancelItemBtn">Cancelar</button>
+        <button class="btn primary" type="submit" id="saveItemBtn">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="reserveModal" class="modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <form id="reserveForm" class="modal-card" method="dialog">
+      <div class="modal-header">
+        <h3>Reservar presente</h3>
+        <button type="button" class="icon-btn close" id="closeReserveModal" aria-label="Fechar"></button>
+      </div>
+      <div class="form-group">
+        <label for="reserveName">Seu nome</label>
+        <input id="reserveName" type="text" required maxlength="80" />
+      </div>
+      <div class="form-group">
+        <label for="reserveMsg">Mensagem (opcional)</label>
+        <textarea id="reserveMsg" rows="3" maxlength="300" placeholder="Ex.: Com carinho de…"></textarea>
+      </div>
+      <div id="reserveFeedback" class="reserve-feedback" aria-hidden="true">
+        <div class="stars" aria-hidden="true"></div>
+        <div class="progress"><div class="bar"></div></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" type="button" id="cancelReserveBtn">Cancelar</button>
+        <button class="btn primary" type="submit" id="confirmReserveBtn">Confirmar reserva</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="profileModal" class="modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <form id="profileForm" class="modal-card" method="dialog">
+      <div class="modal-header">
+        <h3>Editar perfil</h3>
+        <button type="button" class="icon-btn close" id="closeProfileModal" aria-label="Fechar"></button>
+      </div>
+      <div class="form-group">
+        <label for="profileName">Nome exibido</label>
+        <input id="profileName" type="text" maxlength="60" />
+      </div>
+      <div class="form-group">
+        <label for="profileAvatar">URL do avatar</label>
+        <input id="profileAvatar" type="url" placeholder="https://..." />
+      </div>
+      <details class="accordion">
+        <summary>Trocar senha</summary>
+        <div class="grid two">
+          <div class="form-group">
+            <label for="currentPass">Senha atual</label>
+            <input id="currentPass" type="password" />
+          </div>
+          <div class="form-group">
+            <label for="newPass">Nova senha</label>
+            <input id="newPass" type="password" minlength="6" />
+          </div>
+        </div>
+      </details>
+      <div class="modal-actions">
+        <button class="btn" type="button" id="cancelProfileBtn">Cancelar</button>
+        <button class="btn primary" type="submit" id="saveProfileBtn">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ---------- TOAST ---------- -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- ---------- SCRIPT principal (carregue seu JS de front) ---------- -->
+  <script type="module" src="/gifts.js"></script>
+
+  <!-- Script de ajustes mínimos para convidados / casal / reservar (não sobrescreve setCasal se existir) -->
+  <script>
+    (function () {
+      // Elements we will control
+      const publicMain = document.getElementById('public');
+      const fab = document.getElementById('fabAdd');
+      const casalContainer = document.getElementById('casalContainer');
+      const casalWrap = document.getElementById('casalWrap');
+      const casalImg = document.getElementById('casalImg');
+      const casalNome = document.getElementById('casalNome');
+
+      function updateFabVisibility() {
+        if (!publicMain) return;
+        const isPublicVisible = !publicMain.classList.contains('hidden');
+        if (fab) fab.style.display = isPublicVisible ? 'none' : '';
+      }
+      updateFabVisibility();
+
+      // Observe class changes on #public
+      if (window.MutationObserver && publicMain) {
+        try {
+          const mo = new MutationObserver((mutations) => {
+            for (const m of mutations) {
+              if (m.type === 'attributes' && m.attributeName === 'class') {
+                updateFabVisibility();
+                if (casalWrap) {
+                  const publicHidden = publicMain.classList.contains('hidden');
+                  casalWrap.setAttribute('aria-hidden', publicHidden ? 'true' : 'false');
+                }
+              }
+            }
+          });
+          mo.observe(publicMain, { attributes: true, attributeFilter: ['class'] });
+        } catch (err) {
+          setInterval(updateFabVisibility, 1000);
+        }
+      } else {
+        setInterval(updateFabVisibility, 1000);
+      }
+
+      // CASAL: show/hide on scroll
+      const SCROLL_THRESHOLD = 60;
+      function onScrollToggleCasal() {
+        if (!publicMain || publicMain.classList.contains('hidden')) return;
+        if (window.scrollY > SCROLL_THRESHOLD) casalContainer.classList.add('casal-hidden');
+        else casalContainer.classList.remove('casal-hidden');
+      }
+      window.addEventListener('scroll', onScrollToggleCasal, { passive: true });
+      onScrollToggleCasal();
+
+      // Expose a tiny API only if not already defined by main script (/gifts.js)
+      window.listEV = window.listEV || {};
+      if (typeof window.listEV.setCasal !== 'function') {
+        window.listEV.setCasal = function ({ name, img }) {
+          if (typeof name === 'string' && casalNome) casalNome.textContent = name;
+          if (typeof img === 'string' && casalImg) {
+            // try to load safely and DO NOT overwrite if already set by main script
+            if (casalImg.dataset.setByCasal === 'true') return;
+            const tmp = new Image();
+            tmp.onload = function () {
+              if (casalImg.dataset.setByCasal !== 'true') {
+                casalImg.src = img;
+                casalImg.dataset.setByCasal = 'true';
+              }
+            };
+            tmp.src = img;
+          }
+        };
+      }
+    })();
+  </script>
+
+  <!-- ---------- BLOQUEIO: garantir que o brand e "Lista de Presentes" sejam texto estático ---------- -->
+  <script>
+    (function(){
+      const brandCandidates = [
+        document.getElementById('brand'),
+        document.getElementById('brandBtn'),
+        document.querySelector('.brand'),
+      ].filter(Boolean);
+
+      brandCandidates.forEach(el => {
+        if (el.hasAttribute && el.hasAttribute('role')) el.removeAttribute('role');
+        if (el.hasAttribute && el.hasAttribute('tabindex')) el.removeAttribute('tabindex');
+        if (el.hasAttribute && el.hasAttribute('aria-label')) el.removeAttribute('aria-label');
+        el.setAttribute('aria-hidden', 'false');
+        el.style.cursor = 'default';
+        const stop = (e) => { e.preventDefault(); e.stopPropagation(); };
+        el.addEventListener('click', stop, { capture: true });
+        el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') stop(e); }, { capture: true });
+        if (el.id !== 'brand') el.id = 'brand';
+      });
+
+      document.querySelectorAll('.brand-text, .brand .brand-text').forEach(el => {
+        el.style.cursor = 'default';
+        el.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); }, { capture: true });
+      });
+
+      document.querySelectorAll('a#brand, a.brand, a.brand-text, a#brandBtn').forEach(a => {
+        a.removeAttribute('href');
+        a.setAttribute('role', 'text');
+        a.style.cursor = 'default';
+        a.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); }, { capture: true });
+      });
+
+      const origAdd = EventTarget.prototype.addEventListener;
+      EventTarget.prototype.addEventListener = function(type, fn, opts) {
+        return origAdd.call(this, type, fn, opts);
+      };
+    })();
+  </script>
+
+  <!-- =========================
+       PROTEÇÃO REFORÇADA: Detecta sobrescrita da imagem do casal
+       (mantém a última src válida e restaura se algo colocar data:... depois)
+       ========================= -->
+  <script>
+    (function(){
+      // defensive guard runs last to protect against other scripts
+      let casalImgEl = document.getElementById('casalImg');
+      if (!casalImgEl) return;
+
+      let lastGood = casalImgEl.src || '';
+      let suppress = false;
+
+      function markGood(src) {
+        if (!src) return;
+        lastGood = src;
+        try { casalImgEl.dataset.lastGood = src; } catch(e){}
+        try { casalImgEl.dataset.setByCasal = 'true'; } catch(e){}
+      }
+
+      // initial mark if the current src looks like a real http/https or relative path (not data:)
+      try {
+        const cur = casalImgEl.getAttribute('src') || '';
+        if (cur && !cur.startsWith('data:')) markGood(cur);
+      } catch(e){}
+
+      // ensure the image visually stays in front
+      casalImgEl.style.position = casalImgEl.style.position || 'relative';
+      casalImgEl.style.zIndex = '9999';
+
+      // image load / error handlers
+      function onLoadHandler() {
+        if (!suppress) markGood(casalImgEl.src);
+      }
+      function onErrorHandler() {
+        // if error and we have a lastGood, restore it
+        if (lastGood && casalImgEl.src !== lastGood) {
+          suppress = true;
+          try { casalImgEl.src = lastGood; } catch(e){}
+          setTimeout(() => suppress = false, 150);
+        }
+      }
+      casalImgEl.addEventListener('load', onLoadHandler);
+      casalImgEl.addEventListener('error', onErrorHandler);
+
+      // If listEV.setCasal exists, wrap it to prefer validated images
+      if (window.listEV && typeof window.listEV.setCasal === 'function' && !window.listEV.__casalGuardWrapped) {
+        const orig = window.listEV.setCasal;
+        window.listEV.setCasal = async function(arg){
+          try {
+            const res = await orig(arg);
+            // if arg.img provided, try preloading it and marking good only if loads
+            if (arg && arg.img) {
+              const tmp = new Image();
+              tmp.onload = () => { markGood(arg.img); };
+              tmp.src = arg.img;
+            }
+            return res;
+          } catch(e) {
+            console.error('wrapped setCasal error', e);
+            throw e;
+          }
+        };
+        window.listEV.__casalGuardWrapped = true;
+      }
+
+      // Observe src attribute changes on the img
+      const mo = new MutationObserver((mutations) => {
+        for (const m of mutations) {
+          if (m.type === 'attributes' && m.attributeName === 'src') {
+            if (suppress) continue;
+            const newSrc = casalImgEl.getAttribute('src') || '';
+            // if someone set a data: (genAvatar) AFTER we had a lastGood, restore lastGood
+            if (lastGood && newSrc.startsWith('data:') && newSrc !== lastGood) {
+              console.info('[casal-guard] prevented overwrite -> restoring lastGood');
+              suppress = true;
+              try { casalImgEl.src = lastGood; } catch(e){}
+              setTimeout(() => suppress = false, 200);
+            } else {
+              // if newSrc is a "real" URL, accept it as lastGood
+              if (newSrc && !newSrc.startsWith('data:')) markGood(newSrc);
+            }
+          }
+        }
+      });
+      mo.observe(casalImgEl, { attributes: true, attributeFilter: ['src'] });
+
+      // parent observer: if the img node gets replaced in DOM, reattach the guard
+      const parent = casalImgEl.parentNode;
+      if (parent) {
+        const moParent = new MutationObserver((mutations) => {
+          for (const m of mutations) {
+            if (m.type === 'childList') {
+              const now = parent.querySelector('#casalImg');
+              if (now && now !== casalImgEl) {
+                // disconnect old
+                try { mo.disconnect(); } catch(e){}
+                try { casalImgEl.removeEventListener('load', onLoadHandler); casalImgEl.removeEventListener('error', onErrorHandler); } catch(e){}
+                // replace reference and reattach
+                casalImgEl = now;
+                // update styling and handlers
+                casalImgEl.style.position = casalImgEl.style.position || 'relative';
+                casalImgEl.style.zIndex = '9999';
+                casalImgEl.addEventListener('load', onLoadHandler);
+                casalImgEl.addEventListener('error', onErrorHandler);
+                // resume observing
+                mo.observe(casalImgEl, { attributes: true, attributeFilter: ['src'] });
+                // if the new node already has a src that looks valid, mark it
+                const ns = casalImgEl.getAttribute('src') || '';
+                if (ns && !ns.startsWith('data:')) markGood(ns);
+                console.info('[casal-guard] reattached to replaced #casalImg');
+              }
+            }
+          }
+        });
+        moParent.observe(parent, { childList: true });
+      }
+
+      // try preloading a local fallback (casal.jpg) so we have lastGood if the file exists
+      try {
+        const local = '/casal.jpg';
+        const tmp = new Image();
+        tmp.onload = function(){ if (!lastGood || lastGood.startsWith('data:')) { markGood(local); try { casalImgEl.src = local; } catch(e){} } };
+        tmp.src = local;
+      } catch(e){}
+    })();
+  </script>
+
+</body>
+</html>
